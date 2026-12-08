@@ -44,7 +44,7 @@ are intended to represent reflection-related structural features of the Overthru
 explicitly accounting for complex wave-propagation effects.
 \
 \
-Reference: Aminzadeh, F., Brac, J., & Kunz, T., 1997. SEG/EAGE 3-D Salt and Overthrust Models, no. 1 in
+**Reference**: Aminzadeh, F., Brac, J., & Kunz, T., 1997. SEG/EAGE 3-D Salt and Overthrust Models, no. 1 in
 SEG/EAGE 3-D Modeling Series, Society of Exploration Geophysicists, Tulsa, Oklahoma, Distribution
 CD of Salt and Overthrust models.
 
@@ -65,12 +65,13 @@ Table S2 provides the dataset preparation details of the Opunake dataset.
 
 \
 Table S3 summarizes the parameter status of different components across the two training stages and target-survey adaptation.
-### Table S3. Dataset preparation details of the Opunake dataset
-| Components               | Stage 1 | Inherited from Stage 1? | Stage 2 | Opunake adaptation | Overthrust adaptation |
-|--------------------------|---|---|---|---|---|
-| **Transformer encoders** | Trainable | YES | Frozen | Trainable | Frozen |
-| **SDAs**                 | N/A | N/A | Trainable | Trainable | Trainable |
-| **Remaining components** | Trainable | NO | Trainable | Trainable | Trainable |
+### Table S3. Parameter status of different network components in different training settings
+| Components                          | Stage 1 | Inherited from Stage 1? | Stage 2 | Opunake adaptation | Overthrust adaptation |
+|-------------------------------------|---|---|---|---|---|
+| **Transformer encoders**            | Trainable | YES | Frozen | Trainable | Frozen |
+| **SDAs**                            | N/A | N/A | Trainable | Trainable | Trainable |
+| **Remaining components in Stage 1** | Trainable | N/A | N/A | N/A | N/A |
+| **Remaining components in Stage 2** | N/A | NO | Trainable | Trainable | Trainable |
 
 ## S2. Settings in different components
 As introduced in Sec. 3.1, the embedding channel number (or embedding dimension) is 32, 

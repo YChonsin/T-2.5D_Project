@@ -89,12 +89,12 @@ if __name__ == '__main__':
 
         arr_max = np.max(np.abs(arr))
         snr_miss = array_SNR(miss_arr, arr)
-        psnr_miss = array_PSNR(miss_arr, arr)
+        psnr_miss = array_PSNR(miss_arr, arr, np.max(np.abs(arr)))
         nrmse_miss = array_RMSE(miss_arr, arr)
         ssim_miss, _ = ssim(miss_arr, arr, full=True, data_range=arr_max)
 
         snr_test = array_SNR(reconstructed, arr)
-        psnr_test = array_PSNR(reconstructed, arr)
+        psnr_test = array_PSNR(reconstructed, arr, np.max(np.abs(arr)))
         nrmse_test = array_RMSE(reconstructed, arr)
         ssim_test, _ = ssim(reconstructed, arr, full=True, data_range=arr_max)
 
@@ -120,12 +120,12 @@ if __name__ == '__main__':
 
             for i in range(0, arr.shape[2]):
                 snr_miss = array_SNR(miss_arr[:, :, i], arr[:, :, i])
-                psnr_miss = array_PSNR(miss_arr[:, :, i], arr[:, :, i])
+                psnr_miss = array_PSNR(miss_arr[:, :, i], arr[:, :, i], np.max(np.abs(arr[:, :, i])))
                 nrmse_miss = array_RMSE(miss_arr[:, :, i], arr[:, :, i])
                 ssim_miss, _ = ssim(miss_arr[:, :, i], arr[:, :, i], full=True, data_range=np.max(np.abs(arr[:, :, i])))
 
                 snr_test = array_SNR(reconstructed[:, :, i], arr[:, :, i])
-                psnr_test = array_PSNR(reconstructed[:, :, i], arr[:, :, i])
+                psnr_test = array_PSNR(reconstructed[:, :, i], arr[:, :, i], np.max(np.abs(arr[:, :, i])))
                 nrmse_test = array_RMSE(reconstructed[:, :, i], arr[:, :, i])
                 ssim_test, _ = ssim(reconstructed[:, :, i], arr[:, :, i], full=True,
                                     data_range=np.max(np.abs(arr[:, :, i])))

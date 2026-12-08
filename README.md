@@ -13,14 +13,15 @@ The method consists of two training stages. In Stage 1, a Transformer-based netw
 and frozen, while the seismic dimension adapters (SDAs) and the remaining modules are trained on 3D volumes.
 
 **Attention:** Only the Kerry dataset are provided here as an example. You may visit http://wiki.seg.org 
-for more open datasets that appear in our paper, or you can get a copy of processed '.mat' files by
-contacting cxwei24@mails.jlu.edu.cn.
+for open datasets that appear in our paper, or you can get a copy of processed '.mat' files by
+contacting cxwei24@mails.jlu.edu.cn. If you notice any inadvertent errors in this README, please feel free to 
+contact us so that they can be corrected.
 
 All the provided seismic datasets are saved in '.mat' format for simplicity. If you intend to use your 
 own datasets, please make sure the filename is consistent with the variable name inside the '.mat' file.
 
-All training data should be saved in `'./data/[name_for_your_data]/train/'`. All test data should be saved 
-in `'./data/[name_for_your_data]/test/'`.
+All training data should be saved in `'./data/[name_for_your_data]/train/'`. You may customize your folder to test data,
+but it should be saved in `'./data/'`.
 
 ---
 
@@ -76,22 +77,17 @@ Codes/
 │   ├── kerry/                      # Kerry dataset
 │   │   ├── train                   # data for training
 │   │   │   └── kerry3d_train.mat           
-│   │   └── test                    # data for testing
-│   │       └── kerry3d_test.mat    
+│   │   ├── test_2d                  # customized folder example of test data 
+│   │   │   └── kerry2d_test.mat    
+│   │   └── test_3d                  
+│   │       └── kerry3d_test.mat   
 │   │
-│   ├── parihaka/                   # the same file organization with Kerry
-│   │   ├── ...
-│   │   └── ...
-│   │
-│   ├── opunake/                   # the same file organization with Kerry
-│   │   ├── ...
-│   │   └── ...
-│   │
-│   └── overthrust/                # the same file organization with Kerry
+│   └── .../                   # the same file organization with Kerry
 │       ├── ...
 │       └── ...
+│   
 ├── dataset/                        # prepared dataset used for training
-│   ├── kerry_2D_40_6k.h5   
+│   ├── kerry_2D_40_6k.h5           # an example
 │   │   ├── train                   # architecture within the ".h5" file
 │   │   │   ├── label
 │   │   │   │   ├── patch1
@@ -118,9 +114,9 @@ Codes/
 ├── logs/                                  # training logs
 ├── results/                               # interpolation results and metrics 
 └── matlab_scripts/                 # matlab scripts for figure generation
-    ├── display_3d_kerry.m        # display a 3D view of SEG C3 45shots dataset 
-    ├── display_2d_kerry.m        # display a 2D view of SEG C3 45shots dataset 
-    ├── display_fk_kerry.m        # display f-k spectrum of SEG C3 45shots dataset 
+    ├── display_3d_kerry.m        # display a 3D view of Kerry dataset 
+    ├── display_2d_kerry.m        # display a 2D view of Kerry dataset 
+    ├── display_fk_kerry.m        # display f-k spectrum of Kerry dataset 
     ├── drr_plot3d.m                # 3D figure function
     ├── fk.m                        # f-k figure function 
     ├── cseis.m                     # color map function for seismic data 
@@ -294,8 +290,8 @@ and replace `testfolder` with the subfolder of the corresponding dataset
 
 For example:
 ```shell
-bash shell_scripts/test/test_2D.sh kerry/test_2d TPNN T2.5D_example
-bash shell_scripts/test/test_2.5D.sh kerry/test_3d TPNN T2.5D_example
+bash shell_scripts/test/test_2D.sh kerry/test_2d T2.5D_example
+bash shell_scripts/test/test_2.5D.sh kerry/test_3d T2.5D_example
 ```
 
 **Attention**: The 2D test data must contain at least two seismic lines, with each

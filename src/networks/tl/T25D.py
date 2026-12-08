@@ -1,7 +1,3 @@
-# -----------------------------------------------------------------------------------
-# SwinIR: Image Restoration Using Swin Transformer, https://arxiv.org/abs/2108.10257
-# Originally Written by Ze Liu, Modified by Jingyun Liang.
-# -----------------------------------------------------------------------------------
 
 import torch
 import torch.nn as nn
@@ -151,7 +147,7 @@ class TransformerEncoder_Adapted(nn.Module):
 
 
 class BasicLayer(nn.Module):
-    """ A basic Swin Transformer layer for one stage.
+    """
 
     Args:
         dim (int): Number of input channels.
@@ -335,8 +331,8 @@ class BasicLayer(nn.Module):
         return flops
 
 
-class RSTB(nn.Module):
-    """Residual Swin Transformer Block (RSTB).
+class ResidualBlock(nn.Module):
+    """
 
     Args:
         dim (int): Number of input channels.
@@ -369,7 +365,7 @@ class RSTB(nn.Module):
 
                  encoder_5_exist=True,
                  ):
-        super(RSTB, self).__init__()
+        super(ResidualBlock, self).__init__()
 
         self.dim = dim
         self.input_resolution = input_resolution
@@ -428,16 +424,15 @@ class RSTB(nn.Module):
 
 
 
-class TranfsormerIR_3d(nn.Module):
-    r""" SwinIR
-        A PyTorch impl of : `SwinIR: Image Restoration Using Swin Transformer`, based on Swin Transformer.
+class T25D_Network(nn.Module):
+    r"""
 
     Args:
         data_size (int | tuple(int)): Input image size. Default 64
         patch_size (int | tuple(int)): Patch size. Default: 1
         in_chans (int): Number of input image channels. Default: 3
         embed_dim (int): Patch embedding dimension. Default: 96
-        depths (tuple(int)): Depth of each Swin Transformer layer.
+        depths (tuple(int)): Depth of each Transformer layer.
         num_heads (tuple(int)): Number of attention heads in different layers.
         window_size (int): Window size. Default: 7
         mlp_ratio (float): Ratio of mlp hidden dim to embedding dim. Default: 4
@@ -487,7 +482,7 @@ class TranfsormerIR_3d(nn.Module):
 
                  encoder_5_exist=True,
                  **kwargs):
-        super(TranfsormerIR_3d, self).__init__()
+        super(T25D_Network, self).__init__()
         num_in_ch = in_chans
         num_out_ch = in_chans
         self.data_range = img_range
@@ -500,11 +495,9 @@ class TranfsormerIR_3d(nn.Module):
         self.window_size = window_size
 
         #####################################################################################################
-        ################################### 1, shallow feature extraction ###################################
         self.conv_first = nn.Conv2d(num_in_ch, embed_dim, 3, 1, 1)
 
         #####################################################################################################
-        ################################### 2, deep feature extraction ######################################
         self.num_layers = len(depths)
         self.embed_dim = embed_dim
         self.ape = ape
@@ -538,34 +531,34 @@ class TranfsormerIR_3d(nn.Module):
         # stochastic depth
         dpr = [x.item() for x in torch.linspace(0, drop_path_rate, sum(depths))]  # stochastic depth decay rule
 
-        # build Residual Swin Transformer blocks (RSTB)
+        # build Residual Transformer Blocks
         self.layers = nn.ModuleList()
         for i_layer in range(self.num_layers):
-            layer = RSTB(dim=embed_dim,
-                         input_resolution=(h, w),
-                         depth=depths[i_layer],
-                         num_heads=num_heads[i_layer],
-                         window_size=window_size,
-                         mlp_ratio=self.mlp_ratio,
-                         qkv_bias=qkv_bias, qk_scale=qk_scale,
-                         drop=drop_rate, attn_drop=attn_drop_rate,
-                         drop_path=dpr[sum(depths[:i_layer]):sum(depths[:i_layer + 1])],  # no impact on SR results
-                         norm_layer=norm_layer,
-                         downsample=None,
-                         use_checkpoint=use_checkpoint,
-                         img_size=data_size,
-                         patch_size=patch_size,
-                         resi_connection=resi_connection,
-                         adapter_type=adapter_type,
-                        adapter_kernel_size=adapter_kernel_size,
-                        adapter_channels=adapter_channels,
+            layer = ResidualBlock(dim=embed_dim,
+                                  input_resolution=(h, w),
+                                  depth=depths[i_layer],
+                                  num_heads=num_heads[i_layer],
+                                  window_size=window_size,
+                                  mlp_ratio=self.mlp_ratio,
+                                  qkv_bias=qkv_bias, qk_scale=qk_scale,
+                                  drop=drop_rate, attn_drop=attn_drop_rate,
+                                  drop_path=dpr[sum(depths[:i_layer]):sum(depths[:i_layer + 1])],  # no impact on SR results
+                                  norm_layer=norm_layer,
+                                  downsample=None,
+                                  use_checkpoint=use_checkpoint,
+                                  img_size=data_size,
+                                  patch_size=patch_size,
+                                  resi_connection=resi_connection,
+                                  adapter_type=adapter_type,
+                                  adapter_kernel_size=adapter_kernel_size,
+                                  adapter_channels=adapter_channels,
 
-                         encoder_5_exist=encoder_5_exist,
-                         )
+                                  encoder_5_exist=encoder_5_exist,
+                                  )
             self.layers.append(layer)
         self.norm = norm_layer(self.num_features)
 
-        # build the last conv layer in deep feature extraction
+
         if resi_connection == '1conv':
             self.conv_after_body = nn.Conv2d(embed_dim, embed_dim, 3, 1, 1)
         elif resi_connection == '3conv':
@@ -577,11 +570,11 @@ class TranfsormerIR_3d(nn.Module):
                                                  nn.Conv2d(embed_dim // 4, embed_dim, 3, 1, 1))
 
         #####################################################################################################
-        ################################ 3, high quality image reconstruction ################################
         self.conv_last = nn.Conv2d(embed_dim, num_out_ch, 3, 1, 1)
 
         self.apply(self._init_weights)
 
+        # head block
         self.conv1 = nn.Conv2d(embed_dim, embed_dim, kernel_size=5, stride=1,
                                padding=2, bias=False)
         # self.bn1 = nn.BatchNorm2d(channels)
@@ -677,7 +670,7 @@ class TranfsormerIR_3d(nn.Module):
 
 
 def T25D():
-    model = TranfsormerIR_3d(
+    model = T25D_Network(
         data_size=(40, 40, 16),
         patch_size=1,
         in_chans=1,

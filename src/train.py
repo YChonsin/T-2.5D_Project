@@ -187,7 +187,7 @@ def main():
                     case _:
                         loss = criterion(predicted, label)
                 loss.backward()  # 反向传播，计算梯度
-                psnr = batch_PSNR(predicted, label, torch.max(label))  # 计算psnr n
+                psnr = batch_PSNR(predicted, label, torch.max(torch.abs(label)))  # 计算psnr n
                 if opt.dtype == '5d':
                     B, C, D1, D2, D3, D4, D5 = predicted.shape
                     predicted = predicted.view(B, C, D1, D2 * D3, D4 * D5)
@@ -244,7 +244,7 @@ def main():
                             case _:
                                 loss = criterion(predicted, label)
 
-                        psnr = batch_PSNR(predicted, label, torch.max(label))  # 计算psnr
+                        psnr = batch_PSNR(predicted, label, torch.max(torch.abs(label)))  # 计算psnr
                         if opt.dtype == '5d':
                             B, C, D1, D2, D3, D4, D5 = predicted.shape
                             predicted = predicted.view(B, C, D1, D2 * D3, D4 * D5)

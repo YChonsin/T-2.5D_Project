@@ -252,7 +252,7 @@ try:
 
             loss = criterion(predicted, label)
             loss.backward()  # 反向传播，计算梯度
-            psnr = batch_PSNR(predicted, label, torch.max(label))  # 计算psnr n
+            psnr = batch_PSNR(predicted, label, torch.max(torch.abs(label)))  # 计算psnr n
             # parr = predicted.cpu().detach().numpy().squeeze()
             # larr = label.cpu().detach().numpy().squeeze()
             # ssim, _ = SSIM(parr, larr, full=True, data_range=np.max(larr))  # 计算ssim
@@ -299,7 +299,7 @@ try:
                     label, feature = label.to(device), feature.to(device)  # 将标签、特征都放入设备中
                     predicted = model(feature)  # 获得模型输出
                     loss = criterion(predicted, label)
-                    psnr = batch_PSNR(predicted, label, torch.max(label))  # 计算psnr
+                    psnr = batch_PSNR(predicted, label, torch.max(torch.abs(label)))  # 计算psnr
                     parr = predicted.cpu().detach().numpy().squeeze()
                     larr = label.cpu().detach().numpy().squeeze()
                     # ssim, _ = SSIM(parr, larr, full=True, data_range=np.max(larr))  # 计算ssim

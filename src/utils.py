@@ -73,35 +73,32 @@ def weights_init_kaiming(m):
         nn.init.constant_(m.weight, 1)
         nn.init.constant_(m.bias, 0)
 
-def tensor_data_range(target):
-    value = target.max() - target.min()
-    fallback = target.abs().max()
-    return torch.where(value > 0, value, torch.where(fallback > 0, fallback, torch.ones_like(fallback)))
+# def tensor_data_range(target):
+#     value = target.max() - target.min()
+#     fallback = target.abs().max()
+#     return torch.where(value > 0, value, torch.where(fallback > 0, fallback, torch.ones_like(fallback)))
 
 
-def array_data_range(target):
-    target = np.asarray(target, dtype=np.float64)
-    value = float(np.max(target) - np.min(target))
-    return value if value > 0 else (float(np.max(np.abs(target))) or 1.)
+# def array_data_range(target):
+#     target = np.asarray(target, dtype=np.float64)
+#     value = float(np.max(target) - np.min(target))
+#     return value if value > 0 else (float(np.max(np.abs(target))) or 1.)
 
 
-def array_SSIM(predict, target):
-    from skimage.metrics import structural_similarity
-    win_size = min(7, *target.shape)
-    win_size -= 1 - win_size % 2
-    if win_size < 3:
-        return 1. if np.array_equal(predict, target) else float('nan')
-    return structural_similarity(predict, target, data_range=array_data_range(target), win_size=win_size)
+
+def array_SSIM(prediction, target):
+    prediction = torch.as_tensor(prediction, dtype=torch.float32)
+    target = torch.as_tensor(target, dtype=torch.float32)
+
+    prediction = prediction[None, None, ...]
+    target = target[None, None, ...]
+
+    return SSIM(prediction, target).item()
 
 
-def batch_PSNR(predict, target, max_value=None):
-    mse = torch.mean((predict.double() - target.double()) ** 2)
-    if mse.item() == 0:
-        return float('inf')
-    max_value = tensor_data_range(target) if max_value is None else torch.as_tensor(max_value, device=target.device)
-    if max_value.item() <= 0:
-        return float('-inf')
-    psnr = 20 * torch.log10(max_value.double()) - 10 * torch.log10(mse)
+def batch_PSNR(predict, target, max_value=1.):
+    mse = torch.mean((predict - target) ** 2)
+    psnr = 10 * torch.log10((max_value ** 2) / mse)
     return psnr.item()
 
 
@@ -154,29 +151,13 @@ def recover_zero_with_inf(filled_data, mask):
 
 
 
-def array_PSNR(prediction, target):
-    """
-    计算峰值信噪比（PSNR）。
-
-    :param original_image: 2D numpy array，表示原始图像
-    :param processed_image: 2D numpy array，表示处理后的图像
-    :return: 峰值信噪比（PSNR），单位为dB
-    """
-    # 计算均方误差（MSE）
+def array_PSNR(prediction, target, max_value=1.):
     target = np.asarray(target, dtype=np.float64)
     prediction = np.asarray(prediction, dtype=np.float64)
     mse = np.mean((target - prediction) ** 2)
-
-    if mse == 0:
-        return float('inf')  # 如果 MSE 为 0，则 PSNR 无穷大，表示没有噪声
-
-    # 与 SSIM 使用相同的参考数据动态范围。
-    MAX = array_data_range(target)
-
-    # 计算PSNR
-    psnr = 20 * np.log10(MAX) - 10 * np.log10(mse)
-
+    psnr = 20 * np.log10(max_value) - 10 * np.log10(mse)
     return psnr
+
 def NRMSE(predict, target):
     rmse = torch.sqrt(torch.mean((predict - target) ** 2))
     scale = torch.std(target) if target.numel() > 1 else target.new_zeros(())

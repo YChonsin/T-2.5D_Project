@@ -302,26 +302,15 @@ def main():
 
             # 衡量数值性能
             snr_miss = array_SNR(miss_arr, arr)
-            psnr_miss = array_PSNR(miss_arr, arr)
+            psnr_miss = array_PSNR(miss_arr, arr, np.max(np.abs(arr)))
             rmse_miss = array_RMSE(miss_arr, arr)
 
-
             snr_test = array_SNR(reconstructed, arr)
-            psnr_test = array_PSNR(reconstructed, arr)
+            psnr_test = array_PSNR(reconstructed, arr, np.max(np.abs(arr)))
             rmse_test = array_RMSE(reconstructed, arr)
 
-            shape = np.array(arr.shape)
-            candidates = np.where(shape < 7)[0]
-            if len(candidates) == 0:
-                ssim_miss, _ = ssim(miss_arr, arr, full=True, data_range=arr_max)
-                ssim_test, _ = ssim(reconstructed, arr, full=True, data_range=arr_max)
-            else:
-                dim = candidates[np.argmin(shape[candidates])]
-                size = arr.shape[dim]
-                odd = size - 1 if size % 2 == 0 else size - 2
-                odd = max(odd, 1)
-                ssim_miss, _ = ssim(miss_arr, arr, full=True, data_range=arr_max, win_size=odd)
-                ssim_test, _ = ssim(reconstructed, arr, full=True, data_range=arr_max, win_size=odd)
+            ssim_miss= array_SSIM(miss_arr, arr)
+            ssim_test = array_SSIM(reconstructed, arr)
 
             end_time = time.time()
             print(f"Inference time of {fname}: {end_time - start_time}s")
@@ -351,11 +340,11 @@ def main():
                     reconstructed_i = reconstructed[:, :, i]
 
                     snr_miss = array_SNR(miss_arr_i, arr_i)
-                    psnr_miss = array_PSNR(miss_arr_i, arr_i)
+                    psnr_miss = array_PSNR(miss_arr_i, arr_i, np.max(np.abs(arr_i)))
                     rmse_miss = array_RMSE(miss_arr_i, arr_i)
 
                     snr_test = array_SNR(reconstructed_i, arr_i)
-                    psnr_test = array_PSNR(reconstructed_i, arr_i)
+                    psnr_test = array_PSNR(reconstructed_i, arr_i, np.max(np.abs(arr_i)))
                     rmse_test = array_RMSE(reconstructed_i, arr_i)
 
                     shape = np.array(arr_i.shape)

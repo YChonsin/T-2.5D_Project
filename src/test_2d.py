@@ -343,12 +343,12 @@ def main():
 
             # 衡量数值性能
             snr_miss = array_SNR(miss_arr, arr)
-            psnr_miss = array_PSNR(miss_arr, arr)
+            psnr_miss = array_PSNR(miss_arr, arr, np.max(np.abs(arr)))
             rmse_miss = array_RMSE(miss_arr, arr)
             ssim_miss = array_SSIM(miss_arr, arr)
 
             snr_test = array_SNR(reconstructed, arr)
-            psnr_test = array_PSNR(reconstructed, arr)
+            psnr_test = array_PSNR(reconstructed, arr, np.max(np.abs(arr)))
             rmse_test = array_RMSE(reconstructed, arr)
             ssim_test = array_SSIM(reconstructed, arr)
 
@@ -418,13 +418,13 @@ def main():
 
             print(new_miss_arr.shape)
             snr_miss = array_SNR(new_miss_arr, new_arr)
-            psnr_miss = array_PSNR(new_miss_arr, new_arr)
+            psnr_miss = array_PSNR(new_miss_arr, new_arr, np.max(np.abs(new_arr)))
             rmse_miss = array_RMSE(new_miss_arr, new_arr)
             ssim_miss = np.mean([array_SSIM(miss_arr_map[name], arr_map[name]) for name in names])
 
 
             snr_test = array_SNR(new_reconstructed, new_arr)
-            psnr_test = array_PSNR(new_reconstructed, new_arr)
+            psnr_test = array_PSNR(new_reconstructed, new_arr, np.max(np.abs(new_arr)))
             rmse_test = array_RMSE(new_reconstructed, new_arr)
             ssim_test = np.mean([array_SSIM(reconstructed_map[name], arr_map[name]) for name in names])
 
