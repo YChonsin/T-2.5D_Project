@@ -17,7 +17,7 @@ for open datasets that appear in our paper, or you can get a copy of processed '
 contacting cxwei24@mails.jlu.edu.cn. If you notice any inadvertent errors in this README, please feel free to 
 contact us so that they can be corrected.
 
-All the provided seismic datasets are saved in '.mat' format for simplicity. If you intend to use your 
+All the seismic datasets should be saved in '.mat' format for simplicity. If you intend to use your 
 own datasets, please make sure the filename is consistent with the variable name inside the '.mat' file.
 
 All training data should be saved in `'./data/[name_for_your_data]/train/'`. You may customize your folder to test data,
