@@ -191,7 +191,7 @@ inside the file should be consistent with the filename.
 
 To obtain training and validation datasets, you should run the following command
 to process the original seismic data into data patches and save them as
-[complete]-[incomplete] pairs into '.h5' file.
+[complete]-[mask] pairs into '.h5' file.
 
 Run the shell script as follows:
 ``` shell
@@ -294,7 +294,7 @@ bash shell_scripts/test/test_2D.sh kerry/test_2d T2.5D_example
 bash shell_scripts/test/test_2.5D.sh kerry/test_3d T2.5D_example
 ```
 
-**Attention**: The 2D test data must contain at least two seismic lines, with each
+**Attention**: The 2D test data should be a collection of lines of the corresponding 3D test data, with each
 line saved into an individual file. The files should be placed in the same folder,
 with each filename ending in a number indicating its relative order.
 
