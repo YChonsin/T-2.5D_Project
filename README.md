@@ -12,7 +12,7 @@ The method consists of two training stages. In Stage 1, a Transformer-based netw
 2D patches. In Stage 2, its Transformer encoder parameters are transferred to a 3D network (named T-2.5D) 
 and frozen, while the seismic dimension adapters (SDAs) and the remaining modules are trained on 3D volumes.
 
-**Attention:** Only the Kerry dataset are provided here as an example. You may visit http://wiki.seg.org 
+**Attention:** You may visit http://wiki.seg.org 
 for open datasets that appear in our paper, or you can get a copy of processed '.mat' files by
 contacting cxwei24@mails.jlu.edu.cn. If you notice any inadvertent errors in this README, please feel free to 
 contact us so that they can be corrected.
